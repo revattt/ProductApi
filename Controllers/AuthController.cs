@@ -73,5 +73,15 @@ namespace ProductApi.Controllers
             });
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpGet("admin-test")]
+        public IActionResult AdminTest()
+        {
+            return Ok(new
+            {
+                message = "Welcome, Admin!"
+            });
+        }
+
     }
 }
