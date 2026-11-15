@@ -2,18 +2,17 @@
 /// Provides API endpoints for managing products.
 /// </summary>
 
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ProductApi.Data;
 using ProductApi.Dtos;
-using ProductApi.Entities;
 using ProductApi.Interfaces;
 
 namespace ProductApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = "Admin")]
+
     public class ProductsController : ControllerBase
     {
         private readonly IProductService _productService;
@@ -23,6 +22,7 @@ namespace ProductApi.Controllers
             _productService = productService;
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<PagedResultDto<ProductResponseDto>>> GetProducts(
             [FromQuery] int page = 1,
@@ -50,9 +50,9 @@ namespace ProductApi.Controllers
 
             return Ok(result);
         }
-        
-        
 
+
+        
         [HttpPost]
         public async Task<ActionResult<ProductResponseDto>> CreateProduct(CreateProductDto dto)
         {
@@ -72,6 +72,7 @@ namespace ProductApi.Controllers
             
         }
 
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductResponseDto>> GetProduct(int id)
         {
