@@ -1,4 +1,5 @@
-﻿using ProductApi.Interfaces;
+﻿using ProductApi.Dtos;
+using ProductApi.Interfaces;
 using ProductApi.Models;
 
 namespace ProductApi.Services
@@ -10,6 +11,54 @@ namespace ProductApi.Services
         {
             _orderRepository = orderRepository;
         }
+
+        public async Task<Order> CreateOrderAsync(int userId, CreateOrderDto request)
+        {
+            if(request.Items == null || request.Items.Count == 0)
+            {
+                throw new InvalidOperationException("An order must contain atleast one item.");
+            }
+            var productIds = request.Items.Select(i => i.ProductId).ToList();
+            if(productIds.Distinct().Count() != productIds.Count)
+            {
+                throw new InvalidOperationException("Duplicate products are not allowed.");
+            }
+            var products = await _orderRepository.GetProductsByIdsAsync(productIds);
+            if(products.Count != productIds.Count)
+            {
+                throw new InvalidOperationException("One or more products do not exist.");
+            }
+            decimal totalAmount = 0;
+            var order = new Order
+            {
+                UserId = userId,
+                OrderDate = DateTime.UtcNow,
+                Status = "Pending"
+            };
+
+            foreach(var items in request.Items)
+            {
+                var product = products.First(p => p.Id == items.ProductId);
+                if(product.Stock < items.Quantity)
+                {
+                    throw new InvalidOperationException($"Insufficient stock for product: {product.Name}");
+                }
+                totalAmount += product.Price * items.Quantity;
+                product.Stock -= items.Quantity;
+
+                order.Items.Add(new OrderItem
+                {
+                    ProductId = product.Id,
+                    Quantity = items.Quantity,
+                    UnitPrice = product.Price
+                });
+            }
+            order.TotalAmount = totalAmount;
+            await _orderRepository.CreateOrderAsync(order);
+            return order;
+
+        }
+
         public async Task<Order?> GetOrderByIdAsync(int orderId, int userId)
         {
             return await _orderRepository.GetByIdAsync(orderId, userId);

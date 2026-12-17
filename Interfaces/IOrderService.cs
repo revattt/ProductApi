@@ -1,4 +1,5 @@
-﻿using ProductApi.Models;
+﻿using ProductApi.Dtos;
+using ProductApi.Models;
 
 namespace ProductApi.Interfaces
 {
@@ -6,6 +7,7 @@ namespace ProductApi.Interfaces
     {
         Task<Order?> GetOrderByIdAsync(int orderId, int userId);
         Task<IEnumerable<Order?>> GetUserOrdersAsync(int userId);
+        Task<Order> CreateOrderAsync(int userId, CreateOrderDto request);
 
     }
 }

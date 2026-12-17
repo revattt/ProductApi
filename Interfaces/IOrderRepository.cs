@@ -1,4 +1,5 @@
-﻿using ProductApi.Models;
+﻿using ProductApi.Entities;
+using ProductApi.Models;
 
 namespace ProductApi.Interfaces
 {
@@ -6,6 +7,8 @@ namespace ProductApi.Interfaces
     {
         Task<Order?> GetByIdAsync(int orderId, int userId);
         Task<IEnumerable<Order>> GetOrdersByUserIdAsync(int userId);
+        Task<List<Product>> GetProductsByIdsAsync(List<int> productIds);
+        Task CreateOrderAsync(Order order);
         Task AddAsync(Order order);
         Task SaveChangesAsync();
     }

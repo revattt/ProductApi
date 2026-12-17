@@ -80,5 +80,44 @@ namespace ProductApi.Controllers
             return Ok(response);
         }
 
+        [HttpPost]
+        public async Task<IActionResult>CreateOrder(CreateOrderDto request)
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdClaim, out int userId))
+            {
+                return Unauthorized();
+            }
+            try
+            {
+                var order = await _orderService.CreateOrderAsync(userId, request);
+                var response = new OrderResponseDto
+                {
+                    Id = order.Id,
+                    OrderDate = order.OrderDate,
+                    TotalAmount = order.TotalAmount,
+                    Status = order.Status,
+
+                    Items = order.Items.Select(i => new OrderItemResponseDto
+                    {
+                        ProductId = i.ProductId,
+                        ProductName = i.Product.Name,
+                        Quantity = i.Quantity,
+                        UnitPrice = i.UnitPrice,
+                        Subtotal = i.Quantity * i.UnitPrice
+                    }).ToList()
+
+                };
+                return CreatedAtAction(
+                    nameof(GetOrderById),
+                    new { id = order.Id },
+                    response);
+            }
+            catch(InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
     }
 }
