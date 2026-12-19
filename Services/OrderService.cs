@@ -68,5 +68,37 @@ namespace ProductApi.Services
         {
             return await _orderRepository.GetOrdersByUserIdAsync(userId);
         }
+
+        public async Task<bool> UpdateOrderStatusAsync(int orderId, string newStatus)
+        {
+            var order = await _orderRepository.GetByIdForUpdateAsync(orderId);
+            if(order == null)
+            {
+                return false;
+            }
+            var allowedTransitions = new Dictionary<string, string[]>
+            {
+                {"Pending", new[] {"Processing", "Cancelled"} },
+                {"Processing", new[] {"Shipped", "Cancelled"} },
+                {"Shipped", new[] {"Deliverd"} },
+                {"Delivered", Array.Empty<string>() },
+                {"Cancelled", Array.Empty<string>() }
+            };
+            var requestedStatus = allowedTransitions.Keys
+                .FirstOrDefault(s => s.Equals(newStatus.Trim(), StringComparison.OrdinalIgnoreCase));
+            if(requestedStatus == null)
+            {
+                throw new InvalidOperationException("Invalid order status.");
+            }
+            if (!allowedTransitions.TryGetValue(order.Status, out var nextStatuses) || 
+                !nextStatuses.Contains(requestedStatus))
+            {
+                throw new InvalidOperationException($"Order cannot transition from {order.Status} to {requestedStatus}");
+            }
+            order.Status = requestedStatus;
+            await _orderRepository.SaveChangesAsync();
+            return true;
+            
+        }
     }
 }

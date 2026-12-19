@@ -119,5 +119,26 @@ namespace ProductApi.Controllers
             }
         }
 
+        [HttpPatch("{id:int}/status")]
+        [Authorize(Roles="Admin")]
+        public async Task<IActionResult>UpdateOrderStatus(int id, [FromBody]UpdateOrderStatusDto request)
+        {
+            try
+            {
+                var updated = await _orderService.UpdateOrderStatusAsync(id, request.Status);
+                if (!updated)
+                {
+                    return NotFound(new {message = "Order not found"});
+
+                }
+                return NoContent();
+            }
+            catch(InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+
+            }
+        }
+
     }
 }

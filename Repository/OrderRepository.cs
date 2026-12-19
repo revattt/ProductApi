@@ -45,6 +45,12 @@ namespace ProductApi.Repository
                 .FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
         }
 
+        public async Task<Order?> GetByIdForUpdateAsync(int orderId)
+        {
+            return await _context.Orders
+                .FirstOrDefaultAsync(o => o.Id == orderId);
+        }
+
         public async Task<IEnumerable<Order>> GetOrdersByUserIdAsync(int userId)
         {
             return await _context.Orders
